@@ -17,6 +17,7 @@ filtering compounds in drug discovery, virtual screening and medicinal chemistry
 The score is the mean predicted probability of a soft-voting ensemble of five
 machine-learning classifiers (HistGradientBoosting, RandomForest, CatBoost,
 XGBoost and LightGBM) trained on Mordred, ADMET-AI and QED descriptors.
+HADES is developed and maintained by [Denovo Sciences](https://denovosciences.ai).
 
 This repository is the authors' implementation of
 [Petrosyan et al., *J. Chem. Inf. Model.* 2026, 66 (16), 9944–9960](https://doi.org/10.1021/acs.jcim.5c02953).
