@@ -110,6 +110,12 @@ any directory and is configured through environment variables instead.
 ├── HADES_saved_models/                         # the trained ML models (.pkl files) for HADES_score
           └──SHA256SUMS                         # SHA-256 digest of each model file, checked before loading
 ├── train_test_saved/                           # split data used in the original paper
+├── HADES_corrected_run/                        # ensemble retrained on the corrected labels (see section 3)
+          ├──models/                            # the five .pkl files and their SHA256SUMS
+          ├──X_train.parquet, X_test.parquet    # the 290 selected descriptors plus SMILES; X_train.parquet is what scoring needs
+          ├──y_train.csv, y_test.csv            # corrected labels, recoded 0 = non-drug, 1 = approved drug (phase 4)
+          ├──hyperparameters.json               # best hyperparameters found by the search
+          └──config.json                        # selected descriptors, correlation threshold, label map, library versions, git commit
 ├── HADES_CALCULATOR.py                          # script to calculate HADES_score from the terminal or a Jupyter notebook, for single molecules or batches
 ├── train_your_HADES.py                          # script to train your own HADES model on your own data
 ├── parameters_test.py                           # a small hyperparameter set for testing custom parameter spaces during HADES training
@@ -386,6 +392,56 @@ from HADES_CALCULATOR import HADES_score
 custom_hades = HADES_score(models_dir="quick_test_run/models", x_train_parquet="quick_test_run/X_train.parquet")
 custom_hades.score(['C1CCCC1', 'c1ccccc1'])
 ```
+
+### The ensemble retrained on corrected labels (`HADES_corrected_run/`)
+
+Eleven phase labels in the original split were corrected: ten molecules from 0 to 4 (aspirin among
+them) and one from 4 to 0. The pipeline was then run again from scratch on the corrected training
+set, keeping the same train/test molecules (6,484 train, 1,622 test):
+
+**Use it** by pointing `HADES_score` at the run folder. Use that folder's own `X_train.parquet`:
+the new models were trained on a different descriptor set (290 columns, not 298), so the shipped
+`train_test_saved/X_train.parquet` will not match them.
+
+```bash
+python HADES_CALCULATOR.py --models-dir HADES_corrected_run/models --x-train HADES_corrected_run/X_train.parquet -i data_to_test.csv -o scores.csv
+```
+
+```python
+from HADES_CALCULATOR import HADES_score
+
+corrected = HADES_score(models_dir="HADES_corrected_run/models",
+                        x_train_parquet="HADES_corrected_run/X_train.parquet")
+corrected.score(["CCO", "CC(=O)Oc1ccccc1C(=O)O"])
+```
+
+To check the files first: `cd HADES_corrected_run/models && sha256sum -c SHA256SUMS`. The digests are:
+
+```
+198cf5636c13c88436d194e7c1a683ab2a1a34e35e900f74c7fc4913dbd8549c  CatBoostClassifier.pkl
+ddf301d728223c239bec40786715f4ea60a46db2e9ef0b0a17bcddc68c3243ad  HistGradientBoostingClassifier.pkl
+b59285591d28d7fa45e21fe82d30dd034c10934a27bba2306c22f8d8ff5dc44d  LGBMClassifier.pkl
+f815916e5ed3f042025d12ca6afeb211079624a0407efe29dc80c891d472cf4b  RandomForestClassifier.pkl
+804adec9b7802b385d85e2efa4812ca1f63ff51a69d5b13e704b7053993e0497  XGBClassifier.pkl
+```
+
+**How it compares.** Both ensembles scored on the same 1,622 corrected test molecules:
+
+| Ensemble | AUROC | AUPRC 
+|---|---|---|---|
+| Original (`HADES_saved_models/`) | 0.9389 | 0.8413 
+| Corrected (`HADES_corrected_run/`) | 0.9405 | 0.8448 
+
+The differences are small and come from a single run with one seed, so they do not show that the
+corrected labels improve the model.
+
+**Three random test molecules**
+
+| Test row | SMILES | Phase | Original score | Corrected score |
+| 3007 | `CC1=CC(C#N)(C2NS(=O)(=O)C2O)C(C)(O)C1` | 0 | 0.0023 | 0.0040 |
+| 1005 | `CC(C)(CCCCCC(O)CCCCCC(C)(C)C(=O)[O-])C(=O)[O-]` | 4 | 0.8685 | 0.8760 |
+| 5808 | `CC1CC1C(CN)Cc1ccn2c1CC=C2` | 0 | 0.0100 | 0.0126 |
+The two ensembles give nearly the same score on all three.
 
 ---
 
