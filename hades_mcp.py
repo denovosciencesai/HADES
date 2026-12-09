@@ -48,6 +48,7 @@ pip install -e ".[mcp]"
 from __future__ import annotations
 
 import argparse
+import importlib.metadata
 import inspect
 import logging
 import os
@@ -74,8 +75,49 @@ REPO_ROOT = Path(os.environ.get("HADES_REPO") or Path(__file__).resolve().parent
 VERIFY = os.environ.get("HADES_VERIFY") or "auto"
 MAX_BATCH = int(os.environ.get("HADES_MAX_BATCH") or 100)
 
+
+def _importable():
+    """Put the repository on sys.path, so HADES_CALCULATOR and HADES import from it."""
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+
+
+def _version() -> str:
+    """The HADES version, for the `serverInfo` a client reads on initialize.
+
+    Left unset, the SDK reports an empty string, and nothing downstream can say
+    which HADES produced a score -- including a model writing the number into a
+    summary, and a reviewer asked to reproduce it.
+
+    Ask the package before the distribution metadata, because they can
+    disagree and only one of them is the truth. `_importable()` puts REPO_ROOT
+    at the front of `sys.path`, so `HADES.__version__` is the version of the
+    code and models this server will actually score with: the clone's, when
+    running from a clone that sits beside a different installed release, and
+    the installed one otherwise. `importlib.metadata` would answer with
+    whatever is installed either way, which is the wrong number in exactly the
+    case where the two differ. It stays as the fallback for an installation
+    whose package cannot be imported.
+
+    Importing HADES here is cheap: its re-exports are lazy, so this does not
+    pull torch in at startup.
+    """
+    try:
+        _importable()
+        from HADES import __version__  # noqa: PLC0415 -- deliberately lazy
+        return __version__
+    except Exception:
+        pass
+    try:
+        return importlib.metadata.version("hades-druglikeness")
+    except importlib.metadata.PackageNotFoundError:
+        log.warning("Cannot determine the HADES version; reporting it as 'unknown'.")
+        return "unknown"
+
+
 mcp = MCPServer(
     name="hades",
+    version=_version(),
     instructions=(
         "Scores small molecules with HADES (Holistic AI-based Drug-likeness "
         "Estimation Score), a soft-voting ensemble of five tree and gradient-"
@@ -104,12 +146,6 @@ class Unscored(BaseModel):
 class ScoreReport(BaseModel):
     results: list[Scored] = Field(description="One entry per scored molecule, in input order")
     invalid: list[Unscored] = Field(description="One entry per input that could not be scored")
-
-
-def _importable():
-    """Put the repository on sys.path, so HADES_CALCULATOR and HADES import from it."""
-    if str(REPO_ROOT) not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT))
 
 
 def _model_paths(scorer: type) -> dict[str, str]:
@@ -154,6 +190,37 @@ def _load_hades() -> Any:
     return scorer
 
 
+_rdkit_silenced = False
+
+
+def _silence_rdkit() -> None:
+    """Stop RDKit writing the molecules it cannot parse to stderr.
+
+    RDKit reports parse failures from C++ through its `rdApp.*` loggers, which
+    `HADES.quiet_noise` does not reach -- that silences Python loggers,
+    warnings and tqdm. The message quotes the input back:
+
+        SMILES Parse Error: Failed parsing SMILES 'NOT_A_SMILES'
+
+    Harmless in a terminal, where the structure is the user's own and already
+    on their screen. On a server it is the one path by which a submitted
+    structure reaches the console, in a service that otherwise records nothing
+    about a request -- and it is the malformed inputs, a mistyped compound
+    among them, that get echoed. The caller is told why the input failed
+    through `invalid` either way, so silencing the duplicate loses nothing.
+
+    Idempotent: `DisableLog` is cheap, but importing rdkit is not, and this
+    runs on every scoring call.
+    """
+    global _rdkit_silenced
+    if _rdkit_silenced:
+        return
+    from rdkit import RDLogger  # noqa: PLC0415 -- deliberately lazy
+
+    RDLogger.DisableLog("rdApp.*")
+    _rdkit_silenced = True
+
+
 def _standardization_problem(smiles: str) -> str | None:
     """Why the molecule HADES would score, once standardized, cannot be scored."""
     from rdkit import Chem  # noqa: PLC0415 -- deliberately lazy
@@ -187,6 +254,7 @@ def _score_sync(requested: list[str]) -> dict[str, list[dict[str, Any]]]:
     global _hades
     with _model_lock:
         _importable()
+        _silence_rdkit()
         from HADES.featurize import unscoreable_reason  # noqa: PLC0415 -- deliberately lazy
 
         valid: list[tuple[int, str]] = []
@@ -274,9 +342,20 @@ async def hades_score(
     return ScoreReport.model_validate(report)
 
 
+# An approved oral drug, something nobody would call one, and a string that is
+# not a molecule at all: enough to show the score moving across its range and
+# the rejection path working. The previous default scored three near-zeros,
+# which demonstrated only half of that.
+SELFTEST_SAMPLES = [
+    "CC(C)Cc1ccc(cc1)C(C)C(=O)O",  # ibuprofen
+    "CCO",                         # ethanol
+    "not-a-molecule",
+]
+
+
 def _selftest(smiles: list[str]) -> int:
     """Score some molecules and report on stderr. Bypasses MCP entirely."""
-    samples = smiles or ["CCO", "c1ccccc1", "CC(=O)Oc1ccccc1C(=O)O", "not-a-molecule"]
+    samples = smiles or list(SELFTEST_SAMPLES)
     report = _score_sync(samples)
     for entry in report["invalid"]:
         print(f"  REJECTED  {entry['smiles']!r}: {entry['reason']}", file=sys.stderr)

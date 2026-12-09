@@ -3,6 +3,8 @@ numpy==1.26.4
 pandas==2.1.4
 scikit-learn==1.7.2
 tqdm==4.67.1
+# Same pin as environment.yml, which installs it from conda-forge first.
+rdkit==2025.9.6
 torch==2.5.1
 
 admet_ai==1.3.1
@@ -14,3 +16,9 @@ xgboost==3.0.2
 
 optuna==4.7.0
 fastparquet==2024.11.0
+
+# hyperopt (via admet_ai -> chemprop 1.6.1) imports pkg_resources, dropped in
+# setuptools 82. chemprop 1.6.1 declares no setuptools constraint, so nothing
+# else enforces this. Same pin as environment.yml, which carries it for conda
+# installs; this one covers pip and uvx. Keep the two in step.
+setuptools<82
