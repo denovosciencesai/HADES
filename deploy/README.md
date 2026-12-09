@@ -44,7 +44,7 @@ the newest. A hosted scorer that silently changes version changes the numbers
 it reports, and nothing downstream would notice.
 
 The build **scores ethanol as its last step** and fails if the result is not
-0.017846526. That is not ceremony: the import chain
+0.021112678. That is not ceremony: the import chain
 `admet_ai -> chemfunc -> smiles_to_svg -> rdMolDraw2D` pulls RDKit's renderer
 and its X11 and XML libraries into a purely numerical pipeline, and on a slim
 base each missing library surfaced only as a crash-looping deployment, one

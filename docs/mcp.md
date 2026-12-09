@@ -155,7 +155,7 @@ a server to start, so run it once in a terminal before registering it:
 uvx --python 3.10 --from "hades-druglikeness[mcp]" hades-mcp --selftest
 ```
 
-It prints a score for ethanol (`0.0178  CCO`). Later runs reuse the cached
+It prints a score for ethanol (`0.0211  CCO`). Later runs reuse the cached
 environment and start in seconds.
 
 On Linux, PyPI's torch brings several GB of CUDA libraries that HADES does not
@@ -217,7 +217,7 @@ the same container inside your own network — [../deploy/README.md](../deploy/R
 
 ```json
 {
-  "results": [{"index": 0, "smiles": "CCO", "hades_score": 0.0178}],
+  "results": [{"index": 0, "smiles": "CCO", "hades_score": 0.0211}],
   "invalid": [{"index": 1, "smiles": "NOT_A_SMILES", "reason": "RDKit cannot parse it"}]
 }
 ```

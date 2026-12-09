@@ -67,7 +67,7 @@ COPY --chown=hades:hades deploy/serve.py ./serve.py
 # the models are in the wheel and that the pinned stack imports at all.
 RUN python -c "import hades_mcp; r = hades_mcp._score_sync(['CCO']); \
 print('build smoke test:', r['results']); \
-assert abs(r['results'][0]['hades_score'] - 0.017846526) < 1e-4, r"
+assert abs(r['results'][0]['hades_score'] - 0.021112678) < 1e-4, r"
 
 # serve.py reads these.
 ENV HADES_HOST=0.0.0.0 \

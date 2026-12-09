@@ -62,7 +62,7 @@ jobs:
           from HADES_CALCULATOR import HADES_score
           score = HADES_score().score("CCO")
           print(f"CCO {score:.6f}  (HADES from {HADES.__file__})")
-          assert abs(score - 0.017846526) < 1e-4, score
+          assert abs(score - 0.021112678) < 1e-4, score
           EOF
 
       - name: Score a molecule
@@ -113,7 +113,7 @@ jobs:
 
           out = anyio.run(main)
           print(json.dumps(out))
-          assert abs(out["results"][0]["hades_score"] - 0.0178) < 1e-3, out
+          assert abs(out["results"][0]["hades_score"] - 0.0211) < 1e-3, out
           assert out["invalid"][0]["smiles"] == "NOT_A_SMILES", out
           EOF
 

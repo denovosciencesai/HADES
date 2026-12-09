@@ -53,7 +53,7 @@ pip install hades-druglikeness
 from HADES_CALCULATOR import HADES_score
 
 hades = HADES_score()             # loads the models; ~30 s, once per process
-hades.score("CCO")                # 0.0178...
+hades.score("CCO")                # 0.0211...
 hades.score(["CCO", "c1ccccc1"])  # DataFrame with SMILES and HADES_Score columns
 ```
 
@@ -143,8 +143,8 @@ hades = HADES_score()
 hades.score(["CCCC", "NOT_A_SMILES", "CCO"])
 # Could not calculate 1 SMILES: ['NOT_A_SMILES']
 #    SMILES  HADES_Score
-#      CCCC     0.000458
-#       CCO     0.017847
+#      CCCC     0.000679
+#       CCO     0.021113
 ```
 
 A list skips what RDKit cannot parse, scores the rest and says what it skipped,
@@ -260,7 +260,7 @@ $env:UV_INDEX_STRATEGY = "unsafe-best-match"
 uvx --python 3.10 --from "hades-druglikeness[mcp]==0.9.2" hades-mcp --selftest
 ```
 
-It prints a score for ethanol (`0.0178  CCO`). Then:
+It prints a score for ethanol (`0.0211  CCO`). Then:
 
 ```
 /plugin marketplace add denovosciencesai/HADES
