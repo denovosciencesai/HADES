@@ -34,9 +34,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-14 is Apple Silicon. Intel Macs are not covered: torch 2.5.1,
-        # which HADES pins, has no x86_64 macOS build.
-        os: [ubuntu-latest, windows-latest, macos-14]
+        # macos-15 is Apple Silicon. It replaces macos-14, which GitHub retired
+        # on 2 November 2026: that label stopped being allocated a runner at
+        # all, so both macOS jobs were cancelled a second after starting, with
+        # an empty runner name and no logs -- which reads as flaky
+        # infrastructure rather than a dead label. Intel Macs are still not
+        # covered: torch 2.5.1, which HADES pins, has no x86_64 macOS build.
+        os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -136,7 +140,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-14]
+        os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
