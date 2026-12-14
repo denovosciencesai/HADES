@@ -1,6 +1,6 @@
 ![HADES drug-likeness score logo](https://raw.githubusercontent.com/denovosciencesai/HADES/main/hades_logo.svg)
 
-# HADES â€” Holistic AI-based Drug-likeness Estimation Score
+# HADES — Holistic AI-based Drug-likeness Estimation Score
 
 [![PyPI](https://img.shields.io/pypi/v/hades-druglikeness)](https://pypi.org/project/hades-druglikeness/)
 [![Paper: J. Chem. Inf. Model. 2026](https://img.shields.io/badge/paper-J.%20Chem.%20Inf.%20Model.%202026-1f6feb)](https://doi.org/10.1021/acs.jcim.5c02953)
@@ -20,7 +20,7 @@ XGBoost and LightGBM) trained on Mordred, ADMET-AI and QED descriptors.
 HADES is developed and maintained by [Denovo Sciences](https://denovosciences.ai).
 
 This repository is the authors' implementation of
-[Petrosyan et al., *J. Chem. Inf. Model.* 2026, 66 (16), 9944â€“9960](https://doi.org/10.1021/acs.jcim.5c02953).
+[Petrosyan et al., *J. Chem. Inf. Model.* 2026, 66 (16), 9944–9960](https://doi.org/10.1021/acs.jcim.5c02953).
 It ships pretrained models and lets you:
 
 - score molecules from Python or the command line (CSV in, CSV out);
@@ -28,18 +28,18 @@ It ships pretrained models and lets you:
   bundled MCP server and Claude Code plugin;
 - train a new HADES ensemble on your own labelled compounds.
 
-**Contents:** [Quick start](#quick-start) Â·
-[Installation](#installation) Â·
-[Scoring](#score-molecules) Â·
-[Training](#train-your-own-model) Â·
-[MCP and Claude](#mcp-server-use-hades-from-claude-and-other-ai-assistants) Â·
-[Model integrity](#model-files-and-integrity) Â·
-[How to cite](#how-to-cite) Â·
+**Contents:** [Quick start](#quick-start) ·
+[Installation](#installation) ·
+[Scoring](#score-molecules) ·
+[Training](#train-your-own-model) ·
+[MCP and Claude](#mcp-server-use-hades-from-claude-and-other-ai-assistants) ·
+[Model integrity](#model-files-and-integrity) ·
+[How to cite](#how-to-cite) ·
 [FAQ](#faq)
 
 ## Quick start
 
-Installing HADES downloads about 3 GB and takes 10â€“20 minutes the first time.
+Installing HADES downloads about 3 GB and takes 10–20 minutes the first time.
 After that, scoring is about 30 ms per molecule, once the models have loaded.
 
 In a Python 3.10 environment (on Linux, add the CPU-only torch index from
@@ -72,8 +72,8 @@ properties behind QED. Each of the five classifiers predicts the probability tha
 the molecule belongs with the approved oral drugs, and the HADES score is the mean
 of the five.
 
-The shipped models come from the paper's dataset of 8,106 compounds â€” 1,497
-approved oral drugs and 6,609 non-drug molecules â€” split 80/20 into the training
+The shipped models come from the paper's dataset of 8,106 compounds — 1,497
+approved oral drugs and 6,609 non-drug molecules — split 80/20 into the training
 and test sets in `train_test_saved/`.
 
 The dataset's clinical-phase annotations are maintained, and the ensemble is
@@ -111,7 +111,7 @@ install `"hades-druglikeness[mcp]"` instead, which adds the `hades-mcp` command.
 
 The conda environment is the contributor and reproduction path: it is what CI
 builds, what [CONTRIBUTING.md](CONTRIBUTING.md) sets up, and the environment to
-train in. Scoring does not need it â€” the models ship inside the package, so
+train in. Scoring does not need it — the models ship inside the package, so
 [With pip](#with-pip) above is enough. Use conda to run the scripts and example
 data in this repository, or to reproduce the paper; RDKit and the other compiled
 dependencies install most reliably from conda-forge:
@@ -244,7 +244,7 @@ plugin runs the same `uvx` command as above, so it needs [uv](https://docs.astra
 on your `PATH` and nothing else: no conda environment, no interpreter path. It
 passes the CPU-only torch index itself, on every platform.
 
-Run the warm-up once in a terminal first â€” the plugin cannot wait 15 minutes for
+Run the warm-up once in a terminal first — the plugin cannot wait 15 minutes for
 a first install any more than `claude mcp add` can. uv caches an environment per
 resolution, so run **exactly** the command the plugin runs, pin and index
 settings included; a warm-up that differs in any of them fills a different cache
@@ -289,7 +289,7 @@ Desktop and other clients, Windows and WSL, the tool's output and its configurat
 
 **Hosted, nothing to install.** Denovo Sciences runs HADES as a remote MCP
 server at `https://hades.denovosciences.ai/mcp`, for clients that cannot start a
-local process â€” Claude in a browser, and on mobile. Add it as a custom
+local process — Claude in a browser, and on mobile. Add it as a custom
 connector. Scoring then happens on that server rather than on your machine, so
 the molecules you send leave it;
 [docs/privacy.md](https://github.com/denovosciencesai/HADES/blob/main/docs/privacy.md)
@@ -314,7 +314,7 @@ If you use HADES, please cite the paper:
 > Petrosyan, N.; Matevosyan, H.; Tirosyan, I.; Gabrielyan, Y.; Gevorgyan, S.;
 > Harutyunyan, V.; Matevosyan, M.; Zakaryan, H. Machine Learning-Based Soft Voting
 > Ensemble Model for the Prediction of Oral Drug-Likeness of Chemical Structures.
-> *J. Chem. Inf. Model.* **2026**, *66* (16), 9944â€“9960.
+> *J. Chem. Inf. Model.* **2026**, *66* (16), 9944–9960.
 > <https://doi.org/10.1021/acs.jcim.5c02953>
 
 ```bibtex
