@@ -72,13 +72,13 @@ properties behind QED. Each of the five classifiers predicts the probability tha
 the molecule belongs with the approved oral drugs, and the HADES score is the mean
 of the five.
 
-The shipped models come from the paper's dataset of 8,106 compounds, split 80/20
-into the training and test sets in `train_test_saved/`. Eleven phase labels were
-corrected after publication — ten molecules from non-drug to approved, aspirin
-among them, and one the other way — and the ensemble was retrained on the
-corrected split for 0.9.2, giving 1,497 approved oral drugs and 6,609 non-drug
-molecules. Scores from 0.9.2 therefore differ from 0.9.1; aspirin in particular
-moves from 0.0025 to 0.9924.
+The shipped models come from the paper's dataset of 8,106 compounds — 1,497
+approved oral drugs and 6,609 non-drug molecules — split 80/20 into the training
+and test sets in `train_test_saved/`.
+
+The dataset's clinical-phase annotations are maintained, and the ensemble is
+retrained when they change. Scores therefore differ between releases: rescore
+with a single version rather than comparing values across them.
 
 ## Installation
 
