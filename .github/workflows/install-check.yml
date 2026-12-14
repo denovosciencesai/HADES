@@ -5,6 +5,17 @@ name: install-check
 # install-check -> Run workflow) after the TestPyPI trial and again after a
 # release. Nothing here uses the repository checkout: it tests the uploaded
 # package, not the source.
+#
+# By hand only, deliberately. This ran on pull requests that touched this file
+# until 0.9.2, and could not do anything useful there: the version a pull
+# request proposes is by definition not uploaded yet, so both jobs fell back to
+# a default version and tested some unrelated artifact. On the 0.9.2 branch
+# that meant installing 1.0.0 from TestPyPI -- which carries the previous
+# models -- and failing the score assertion this branch had just corrected,
+# while the uvx job passed vacuously because --selftest asserts nothing.
+#
+# `version` is required for the same reason: a default here is a silent
+# invitation to install a release nobody meant to test.
 
 on:
   workflow_dispatch:
@@ -15,26 +26,28 @@ on:
         options: [testpypi, pypi]
         default: testpypi
       version:
-        description: "Version to install"
-        default: "1.0.0"
-  pull_request:
-    paths: [".github/workflows/install-check.yml"]
+        description: "Version to install, e.g. 0.9.2"
+        required: true
 
 jobs:
   install:
     strategy:
       fail-fast: false
       matrix:
-        # macos-14 is Apple Silicon. Intel Macs are not covered: torch 2.5.1,
-        # which HADES pins, has no x86_64 macOS build.
-        os: [ubuntu-latest, windows-latest, macos-14]
+        # macos-15 is Apple Silicon. It replaces macos-14, which GitHub retired
+        # on 2 November 2026: that label stopped being allocated a runner at
+        # all, so both macOS jobs were cancelled a second after starting, with
+        # an empty runner name and no logs -- which reads as flaky
+        # infrastructure rather than a dead label. Intel Macs are still not
+        # covered: torch 2.5.1, which HADES pins, has no x86_64 macOS build.
+        os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     env:
-      INDEX: ${{ inputs.index || 'testpypi' }}
-      VERSION: ${{ inputs.version || '1.0.0' }}
+      INDEX: ${{ inputs.index }}
+      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/setup-python@v5
         with:
@@ -62,7 +75,7 @@ jobs:
           from HADES_CALCULATOR import HADES_score
           score = HADES_score().score("CCO")
           print(f"CCO {score:.6f}  (HADES from {HADES.__file__})")
-          assert abs(score - 0.017846526) < 1e-4, score
+          assert abs(score - 0.021112678) < 1e-4, score
           EOF
 
       - name: Score a molecule
@@ -113,7 +126,7 @@ jobs:
 
           out = anyio.run(main)
           print(json.dumps(out))
-          assert abs(out["results"][0]["hades_score"] - 0.0178) < 1e-3, out
+          assert abs(out["results"][0]["hades_score"] - 0.0211) < 1e-3, out
           assert out["invalid"][0]["smiles"] == "NOT_A_SMILES", out
           EOF
 
@@ -127,19 +140,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-14]
+        os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     env:
-      INDEX: ${{ inputs.index || 'testpypi' }}
-      VERSION: ${{ inputs.version || '1.0.0' }}
+      INDEX: ${{ inputs.index }}
+      VERSION: ${{ inputs.version }}
       # Each package from whichever index has the pinned version, as pip does;
       # without it uv takes every package from the first index that lists one.
       UV_INDEX_STRATEGY: unsafe-best-match
     steps:
       - uses: astral-sh/setup-uv@v5
+        with:
+          # No cache. This job exists to resolve the whole stack from scratch,
+          # the way a user's first `uvx` does, and a restored cache contradicts
+          # that outright. It also breaks the job: nothing here is checked out,
+          # so the action finds no file for its cache-dependency-glob, warns
+          # that "the cache will never get invalidated", and keys every run the
+          # same. A TestPyPI index listing fetched before an upload is then
+          # replayed after it, and uv reports the version it cannot see as
+          # non-existent -- which is exactly how 0.9.2 failed here while the
+          # live index was serving it.
+          enable-cache: false
 
       - name: Score through uvx, as the plugin runs it
         run: |

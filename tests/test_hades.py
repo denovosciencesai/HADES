@@ -30,9 +30,9 @@ X_TRAIN = str(Path(__file__).resolve().parent.parent / "train_test_saved" / "X_t
 # records. If one of these moves, the featurizer, the models or the descriptor
 # set changed -- update these numbers only when that was the intention.
 GOLDEN = {
-    "CCO": 0.017846526109747365,
-    "CCCC": 0.00045819962966435495,
-    "c1ccccc1": 0.011470215497587182,
+    "CCO": 0.021112678386478116,
+    "CCCC": 0.0006790137861273198,
+    "c1ccccc1": 0.011365354334385343,
 }
 
 # Loose enough to survive a different BLAS or machine, far tighter than any

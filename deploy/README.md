@@ -28,14 +28,14 @@ No local Docker daemon needed — Azure Container Registry builds it:
 
 ```bash
 az acr build -r <registry> -g <resource-group> \
-    -t hades-mcp:0.9.1 -f deploy/Dockerfile --platform linux/amd64 .
+    -t hades-mcp:0.9.2 -f deploy/Dockerfile --platform linux/amd64 .
 ```
 
 or, with Docker:
 
 ```bash
-docker build -t hades-mcp:0.9.1 -f deploy/Dockerfile .
-docker run --rm -p 8000:8000 hades-mcp:0.9.1
+docker build -t hades-mcp:0.9.2 -f deploy/Dockerfile .
+docker run --rm -p 8000:8000 hades-mcp:0.9.2
 # the MCP endpoint is then http://localhost:8000/mcp
 ```
 
@@ -44,7 +44,7 @@ the newest. A hosted scorer that silently changes version changes the numbers
 it reports, and nothing downstream would notice.
 
 The build **scores ethanol as its last step** and fails if the result is not
-0.017846526. That is not ceremony: the import chain
+0.021112678. That is not ceremony: the import chain
 `admet_ai -> chemfunc -> smiles_to_svg -> rdMolDraw2D` pulls RDKit's renderer
 and its X11 and XML libraries into a purely numerical pipeline, and on a slim
 base each missing library surfaced only as a crash-looping deployment, one
@@ -64,7 +64,7 @@ successful request.
 
 ```bash
 az containerapp create -n hades-mcp -g <resource-group> --environment <env> \
-    --image <registry>.azurecr.io/hades-mcp:0.9.1 \
+    --image <registry>.azurecr.io/hades-mcp:0.9.2 \
     --registry-server <registry>.azurecr.io --registry-identity system \
     --target-port 8000 --ingress external --transport http \
     --cpu 2 --memory 4Gi --min-replicas 1 --max-replicas 2

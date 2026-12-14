@@ -43,7 +43,7 @@ built on it.
 ├── .claude-plugin/             # marketplace manifest (lists the plugin below)
 ├── plugin/                     # the Claude Code plugin: its manifest, and nothing else
 ├── parameters_test.py          # a small example hyperparameter space
-├── train_test_saved/           # the paper's train/test split (not shipped with the package)
+├── train_test_saved/           # the train/test split, with labels corrected since the paper (not shipped with the package)
 ├── data_to_test.csv            # a small sample to score and train on
 ├── docs/                       # longer guides: MCP, training, model integrity
 └── tests/                      # pytest suite

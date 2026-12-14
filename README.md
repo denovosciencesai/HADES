@@ -53,7 +53,7 @@ pip install hades-druglikeness
 from HADES_CALCULATOR import HADES_score
 
 hades = HADES_score()             # loads the models; ~30 s, once per process
-hades.score("CCO")                # 0.0178...
+hades.score("CCO")                # 0.0211...
 hades.score(["CCO", "c1ccccc1"])  # DataFrame with SMILES and HADES_Score columns
 ```
 
@@ -66,15 +66,19 @@ the scripts on this repository's example data, or to train, see
 ### How it works
 
 Each SMILES is standardized (common counter-ions stripped, charges neutralized,
-stereochemistry removed) and described by 298 molecular descriptors: Mordred
+stereochemistry removed) and described by 290 molecular descriptors: Mordred
 descriptors, ADMET properties predicted by ADMET-AI, and six of the eight
 properties behind QED. Each of the five classifiers predicts the probability that
 the molecule belongs with the approved oral drugs, and the HADES score is the mean
 of the five.
 
-The shipped models come from the paper's dataset of 8,106 compounds, 1,488
-approved oral drugs and 6,618 non-drug molecules, split 80/20 into the training
-and test sets in `train_test_saved/`.
+The shipped models come from the paper's dataset of 8,106 compounds, split 80/20
+into the training and test sets in `train_test_saved/`. Eleven phase labels were
+corrected after publication — ten molecules from non-drug to approved, aspirin
+among them, and one the other way — and the ensemble was retrained on the
+corrected split for 0.9.2, giving 1,497 approved oral drugs and 6,609 non-drug
+molecules. Scores from 0.9.2 therefore differ from 0.9.1; aspirin in particular
+moves from 0.0025 to 0.9924.
 
 ## Installation
 
@@ -143,8 +147,8 @@ hades = HADES_score()
 hades.score(["CCCC", "NOT_A_SMILES", "CCO"])
 # Could not calculate 1 SMILES: ['NOT_A_SMILES']
 #    SMILES  HADES_Score
-#      CCCC     0.000458
-#       CCO     0.017847
+#      CCCC     0.000679
+#       CCO     0.021113
 ```
 
 A list skips what RDKit cannot parse, scores the rest and says what it skipped,
@@ -249,7 +253,7 @@ entry and leaves the plugin to install from scratch anyway:
 ```bash
 UV_EXTRA_INDEX_URL=https://download.pytorch.org/whl/cpu \
 UV_INDEX_STRATEGY=unsafe-best-match \
-uvx --python 3.10 --from "hades-druglikeness[mcp]==0.9.1" hades-mcp --selftest
+uvx --python 3.10 --from "hades-druglikeness[mcp]==0.9.2" hades-mcp --selftest
 ```
 
 In PowerShell:
@@ -257,10 +261,10 @@ In PowerShell:
 ```powershell
 $env:UV_EXTRA_INDEX_URL = "https://download.pytorch.org/whl/cpu"
 $env:UV_INDEX_STRATEGY = "unsafe-best-match"
-uvx --python 3.10 --from "hades-druglikeness[mcp]==0.9.1" hades-mcp --selftest
+uvx --python 3.10 --from "hades-druglikeness[mcp]==0.9.2" hades-mcp --selftest
 ```
 
-It prints a score for ethanol (`0.0178  CCO`). Then:
+It prints a score for ethanol (`0.0211  CCO`). Then:
 
 ```
 /plugin marketplace add denovosciencesai/HADES

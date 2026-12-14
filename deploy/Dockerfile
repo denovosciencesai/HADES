@@ -4,10 +4,10 @@
 # needs nothing else at runtime and the container never downloads anything.
 #
 # Build without a local Docker daemon:
-#   az acr build -r <registry> -t hades-mcp:0.9.1 -f deploy/Dockerfile .
+#   az acr build -r <registry> -t hades-mcp:0.9.2 -f deploy/Dockerfile .
 #
 # Run:
-#   docker run --rm -p 8000:8000 hades-mcp:0.9.1
+#   docker run --rm -p 8000:8000 hades-mcp:0.9.2
 #   # then point an MCP client at http://localhost:8000/mcp
 
 # The full image, not -slim. HADES never draws a molecule, but admet_ai imports
@@ -38,7 +38,7 @@ ENV PIP_NO_CACHE_DIR=1 \
 # The release to serve. Keep it pinned: a hosted HADES that silently changes
 # version changes the scores it reports, and nothing downstream would notice.
 # CONTRIBUTING.md lists this with the other places the version lives.
-ARG HADES_VERSION=0.9.1
+ARG HADES_VERSION=0.9.2
 
 # PyTorch's CPU-only build. PyPI's torch bundles several GB of CUDA libraries
 # HADES never uses; environment.yml records that the CPU build scores the
@@ -67,7 +67,7 @@ COPY --chown=hades:hades deploy/serve.py ./serve.py
 # the models are in the wheel and that the pinned stack imports at all.
 RUN python -c "import hades_mcp; r = hades_mcp._score_sync(['CCO']); \
 print('build smoke test:', r['results']); \
-assert abs(r['results'][0]['hades_score'] - 0.017846526) < 1e-4, r"
+assert abs(r['results'][0]['hades_score'] - 0.021112678) < 1e-4, r"
 
 # serve.py reads these.
 ENV HADES_HOST=0.0.0.0 \
